@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nuestro San Valentín 🌻🌷</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #ffebee, #fffde7);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      transition: background 0.5s;
+    }
+    body.confessions-active { background: linear-gradient(to bottom, #fce4ec, #f8bbd0); }
+    body.flowers-active { background: linear-gradient(to bottom, #fffde7, #fff9c4); }
+    h1 {
+      color: #d81b60;
+      margin: 15px 0 5px;
+      font-size: 2.2em;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+    }
+    nav {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    nav button {
+      padding: 10px 20px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 20px;
+      background: #f8bbd0;
+      color: #880e4f;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    nav button:hover, nav button.active {
+      background: #ec407a;
+      color: white;
+    }
+    .section { display: none; width: 100%; max-width: 800px; }
+    .section.active { display: block; }
+    #intro {
+      text-align: center;
+      color: #c2185b;
+      font-size: 1.4em;
+      margin: 10px 0 20px;
+      padding: 0 10px;
+    }
+    /* Pizarra */
+    #pizarra-section canvas {
+      border: 3px solid #f06292;
+      border-radius: 15px;
+      background: white;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 700px;
+      height: auto;
+      aspect-ratio: 7/4;
+    }
+    #controls {
+      margin: 15px 0;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button, input {
+      padding: 10px 18px;
+      font-size: 1em;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+    }
+    #clear { background: #ef5350; color: white; }
+    #save { background: #66bb6a; color: white; }
+    #color { width: 50px; height: 40px; padding: 0; border: none; }
+    /* Confesiones */
+    #confessions-section {
+      width: 90%;
+      max-width: 600px;
+    }
+    #confession-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    #confession-text {
+      height: 100px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #f06292;
+      font-size: 1em;
+    }
+    #confessions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .confession {
+      background: #fce4ec;
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      font-style: italic;
+      color: #880e4f;
+    }
+    #clear-confessions {
+      margin-top: 15px;
+      background: #bdbdbd;
+      color: white;
+      align-self: flex-end;
+    }
+    /* Flores */
+    #flowers-section {
+      position: relative;
+      width: 100%;
+      max-width: 700px;
+      height: 450px;
+      border: 2px dashed #f06292;
+      border-radius: 15px;
+      overflow: hidden;
+      margin-top: 20px;
+    }
+    .flower {
+      position: absolute;
+      width: 120px;
+      height: 180px;
+      cursor: grab;
+      user-select: none;
+      transition: filter 0.8s, transform 0.4s;
+    }
+    .flower:active { cursor: grabbing; }
+    .flower img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .wilted { filter: brightness(0.6) saturate(0.4) hue-rotate(30deg); transform: scale(0.92) rotate(-5deg); }
+    .petal-count {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.2em;
+      color: #d81b60;
+      font-weight: bold;
+      background: rgba(255,255,255,0.7);
+      padding: 4px 10px;
+      border-radius: 15px;
+    }
+    .wilt-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.8em;
+      color: #d32f2f;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+      opacity: 0;
+      transition: opacity 1s;
+      pointer-events: none;
+    }
+    .heart {
+      position: absolute;
+      font-size: 2em;
+      color: #e91e63;
+      pointer-events: none;
+      animation: floatHeart 2s ease-out forwards;
+    }
+    @keyframes floatHeart {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+    }
+  </style>
+</head>
+<body>
+  <h1>Nuestro San Valentín 🌻🌷</h1>
+  <div id="intro">Esto es para ti, mi Denis 💕</div>
+
+  <nav>
+    <button onclick="showSection('pizarra')">Pizarra</button>
+    <button onclick="showSection('confessions')">Confesiones</button>
+    <button onclick="showSection('flowers')">Juego de Flores</button>
+  </nav>
+
+  <!-- Pizarra -->
+  <div id="pizarra-section" class="section active">
+    <div id="controls">
+      <input type="color" id="color" value="#ff4081">
+      <button id="clear">Borrar pizarra 🧹</button>
+      <button id="save">Guardar como imagen 📥</button>
+      <label>
+        Subir foto:
+        <input type="file" id="upload" accept="image/*" style="display:none;">
+        <button onclick="document.getElementById('upload').click()">📸 Añadir foto</button>
+      </label>
+    </div>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <!-- Confesiones -->
+  <div id="confessions-section" class="section">
+    <form id="confession-form">
+      <textarea id="confession-text" placeholder="Escribe tu confesión anónima... 💌"></textarea>
+      <button type="submit">Enviar Confesión</button>
+    </form>
+    <div id="confession-count"></div>
+    <div id="confessions-list"></div>
+    <button id="clear-confessions">Borrar todas las confesiones</button>
+  </div>
+
+  <!-- Flores -->
+  <div id="flowers-section" class="section">
+    <p>Mueve las flores... ¡si se alejan mucho, se marchitan! 🥀</p>
+    <div id="flowers-area" style="position: relative; width: 100%; height: 100%;"></div>
+    <div id="wilt-message" class="wilt-message">¡No nos separemos nunca! 🥺</div>
+  </div>
+
+  <!-- Sonidos (base64 corto de pop libre) -->
+  <audio id="popSound" src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=" preload="auto"></audio>
+
+  <script>
+    // Navegación y fondo cambio
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id + '-section').classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.querySelector(`nav button[onclick="showSection('${id}')"]`).classList.add('active');
+      document.body.className = id + '-active';
+      if (id === 'confessions') loadConfessions();
+      if (id === 'flowers') initFlowers();
+    }
+    showSection('pizarra');
+
+    // Pizarra responsive + touch
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let currentColor = '#ff4081';
+
+    function resizeCanvas() {
+      const size = Math.min(window.innerWidth * 0.9, 700);
+      canvas.width = size;
+      canvas.height = size * (4/7);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    document.getElementById('color').onchange = e => currentColor = e.target.value;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (e.touches) {
+        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+      }
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function startDrawing(e) {
+      drawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      e.preventDefault();
+    }
+    function draw(e) {
+      if (!drawing) return;
+      const pos = getPos(e);
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = currentColor;
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      e.preventDefault();
+    }
+    function stopDrawing() { drawing = false; ctx.beginPath(); }
+
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+    canvas.addEventListener('touchstart', startDrawing);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stopDrawing);
+
+    document.getElementById('clear').onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('save').onclick = () => {
+      const link = document.createElement('a');
+      link.download = 'dibujo.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+    document.getElementById('upload').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Confesiones
+    let confessions = JSON.parse(localStorage.getItem('confessions')) || [];
+    function loadConfessions() {
+      const list = document.getElementById('confessions-list');
+      list.innerHTML = '';
+      confessions.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'confession';
+        div.textContent = c;
+        list.appendChild(div);
+      });
+      document.getElementById('confession-count').textContent = `Ya hay ${confessions.length} confesiones secretas 💌`;
+    }
+    document.getElementById('confession-form').onsubmit = e => {
+      e.preventDefault();
+      const text = document.getElementById('confession-text').value.trim();
+      if (text) {
+        confessions.push(text);
+        localStorage.setItem('confessions', JSON.stringify(confessions));
+        document.getElementById('confession-text').value = '';
+        loadConfessions();
+        document.getElementById('popSound').currentTime = 0;
+        document.getElementById('popSound').play().catch(() => {});
+      }
+    };
+    document.getElementById('clear-confessions').onclick = () => {
+      if (confirm('¿Borrar todas las confesiones?')) {
+        confessions = [];
+        localStorage.removeItem('confessions');
+        loadConfessions();
+      }
+    };
+
+    // Flores con pétalos, corazones y mensaje
+    let flowersInitialized = false;
+    let petalCount = 12;
+
+    function initFlowers() {
+      if (flowersInitialized) return;
+      flowersInitialized = true;
+      const area = document.getElementById('flowers-area');
+      area.innerHTML = '';
+
+      function createFlower(type, left, top) {
+        const div = document.createElement('div');
+        div.className = 'flower';
+        div.style.left = left + 'px';
+        div.style.top = top + 'px';
+        div.innerHTML = `<div class="petal-count">12</div><img src="https://img.icons8.com/emoji/96/000000/${type}-emoji.png" alt="${type}">`;
+        area.appendChild(div);
+
+        let isDragging = false;
+        let startX, startY;
+
+        div.addEventListener('mousedown', e => {
+          isDragging = true;
+          startX = e.clientX - div.offsetLeft;
+          startY = e.clientY - div.offsetTop;
+          div.style.zIndex = 10;
+          e.preventDefault();
+        });
+        document.addEventListener('mousemove', e => {
+          if (!isDragging) return;
+          let newLeft = e.clientX - startX;
+          let newTop = e.clientY - startY;
+          newLeft = Math.max(0, Math.min(area.clientWidth - 120, newLeft));
+          newTop = Math.max(0, Math.min(area.clientHeight - 180, newTop));
+          div.style.left = newLeft + 'px';
+          div.style.top = newTop + 'px';
+          updatePetals();
+        });
+        document.addEventListener('mouseup', () => { isDragging = false; });
+      }
+
+      createFlower('sunflower', 100, 100);
+      createFlower('tulip', 300, 100);
+
+      function updatePetals() {
+        const flowers = document.querySelectorAll('.flower');
+        if (flowers.length < 2) return;
+        const f1 = flowers[0].getBoundingClientRect();
+        const f2 = flowers[1].getBoundingClientRect();
+        const center1 = {x: f1.left + f1.width/2, y: f1.top + f1.height/2};
+        const center2 = {x: f2.left + f2.width/2, y: f2.top + f2.height/2};
+        const distance = Math.hypot(center2.x - center1.x, center2.y - center1.y);
+
+        const wiltThreshold = 250;
+        const happyThreshold = 100;
+        let newPetals = Math.max(0, 12 - Math.floor((distance - happyThreshold) / (wiltThreshold - happyThreshold) * 12));
+        petalCount = newPetals;
+
+        flowers.forEach(f => {
+          f.querySelector('.petal-count').textContent = petalCount;
+          if (petalCount < 12) f.classList.add('wilted');
+          else f.classList.remove('wilted');
+        });
+
+        if (petalCount === 0) {
+          document.getElementById('wilt-message').style.opacity = 1;
+          document.getElementById('popSound').currentTime = 0;
+          document.getElementById('popSound').play().catch(() => {});
+        } else {
+          document.getElementById('wilt-message').style.opacity = 0;
+        }
+
+        if (distance < happyThreshold && Math.random() < 0.15) {
+          const heart = document.createElement('div');
+          heart.className = 'heart';
+          heart.textContent = ['❤️', '💜', '💙'][Math.floor(Math.random()*3)];
+          heart.style.left = ((center1.x + center2.x)/2 - area.getBoundingClientRect().left) + 'px';
+          heart.style.top = ((center1.y + center2.y)/2 - area.getBoundingClientRect().top) + 'px';
+          area.appendChild(heart);
+          setTimeout(() => heart.remove(), 2000);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
